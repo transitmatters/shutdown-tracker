@@ -18,10 +18,9 @@ export interface AggregateDataPoint {
   peak?: string;
 }
 
-export interface AggregateDataResponse {
-  by_date: AggregateDataPoint[];
-  by_time: AggregateDataPoint[];
-}
+import type { AggregateDataResponse } from '../../api/types';
+
+export type { AggregateDataResponse };
 
 export enum PointFieldKeys {
   depDt = 'dep_dt',

@@ -1,15 +1,12 @@
 import { Chart } from 'chart.js';
 
-const txtColor = 'gray';
+const txtColor = '#8a8984';
 
 function font(size_px = 16) {
-  return `bold ${size_px}px "Helvetica Neue", "Helvetica", "Arial", sans-serif`;
+  return `700 ${size_px}px "Schibsted Grotesk", system-ui, sans-serif`;
 }
 
-export const writeError = (
-  chart: Chart,
-  errorMsg = 'No data available. Try another stop or date.'
-) => {
+export const writeError = (chart: Chart, errorMsg = 'No data for these dates') => {
   const { ctx } = chart;
   ctx.save();
 

@@ -42,6 +42,7 @@ ChartJS.register(
   Legend,
   annotationPlugin
 );
+ChartJS.defaults.font.family = '"Schibsted Grotesk", system-ui, sans-serif';
 
 const queryClient = new QueryClient({
   defaultOptions: {

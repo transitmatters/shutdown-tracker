@@ -13,12 +13,37 @@ import { watermarkLayout } from '../../utils/watermark';
 import { AggregateDataPoint } from '../../api/types';
 import { useStore } from '../../store';
 import { alignToWindow } from '../../utils/travelTimes';
+import { eventStatus } from '../../utils/events';
 import { AggregateLineProps } from './types';
 
 // Dash the line where it bridges over days with no data
 const gapSegment = {
   borderDash: (ctx: ScriptableLineSegmentContext) =>
     ctx.p0.skip || ctx.p1.skip ? [6, 6] : undefined,
+};
+
+interface OverlayState {
+  failed: boolean;
+  loading: boolean;
+  beforeCount: number;
+  afterCount: number;
+  afterDays: number;
+  isFutureShutdown: boolean;
+  isOngoingShutdown: boolean;
+  isRecentlyFinished: boolean;
+}
+
+/** The message drawn over the chart, if any. The first matching state wins. */
+const overlayMessage = (state: OverlayState): string | undefined => {
+  if (state.failed) return "Couldn't load all the data";
+  if (state.loading) return 'Loading…';
+  if (state.beforeCount === 0 && state.afterCount === 0) return 'No data for these dates';
+  if (state.isFutureShutdown) return 'Shutdown has not started: showing recent service only';
+  if (state.isOngoingShutdown) return 'Shutdown in progress: after data comes later';
+  if (state.isRecentlyFinished && state.afterCount < state.afterDays) {
+    return 'Recent data may still be processing';
+  }
+  return undefined;
 };
 
 const toMinutes = (point: AggregateDataPoint | null) =>
@@ -54,15 +79,30 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
   const afterCount = afterData.filter(Boolean).length;
 
   const isOlderThanTwoWeeks = dayjs().diff(dayjs(shutdown.stop_date), 'day') > 14;
-  const isFutureShutdown = dayjs().isBefore(dayjs(shutdown.start_date));
-  const isOngoingShutdown =
-    dayjs().isAfter(dayjs(shutdown.start_date)) && dayjs().isBefore(dayjs(shutdown.stop_date));
-  const isFinishedShutdown = dayjs().isAfter(dayjs(shutdown.stop_date));
+  // Same definition the stats column uses, so the two never disagree (e.g. on the last day)
+  const status = eventStatus(shutdown);
+  const isFutureShutdown = status === 'upcoming';
+  const isOngoingShutdown = status === 'active';
+  const isFinishedShutdown = status === 'completed';
 
   const ref = useRef();
   const isMobile = !useBreakpoint('md');
 
   const dayLabels = generateDayLabels(beforeData.length);
+
+  // Chart.js reads plugins once, at creation, so the overlay plugin reads the message from a ref
+  const overlayRef = useRef<string | undefined>(undefined);
+  overlayRef.current = overlayMessage({
+    // The after window is in the future until the shutdown ends, so its errors don't count yet
+    failed: before.isError || (isFinishedShutdown && after.isError),
+    loading: before.isPending || after.isPending,
+    beforeCount,
+    afterCount,
+    afterDays: afterData.length,
+    isFutureShutdown,
+    isOngoingShutdown,
+    isRecentlyFinished: isFinishedShutdown && !isOlderThanTwoWeeks,
+  });
 
   const watermarkOptions = watermarkLayout(isMobile, darkMode);
 
@@ -70,17 +110,16 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
     <Line
       id={chartId}
       ref={ref}
-      redraw={true}
       data={{
         labels: dayLabels,
         datasets: [
           {
-            label: 'Before shutdown',
+            label: '14 days before',
             fill: false,
             tension: 0.1,
-            borderColor: darkMode ? '#94a3b8' : '#c8cbcf',
-            backgroundColor: darkMode ? '#94a3b8' : '#c8cbcf',
-            pointBackgroundColor: darkMode ? 'white' : CHART_COLORS.GREY,
+            borderColor: darkMode ? '#77756f' : '#a8a6a0',
+            backgroundColor: darkMode ? '#77756f' : '#a8a6a0',
+            pointBackgroundColor: darkMode ? '#77756f' : '#a8a6a0',
             pointHoverRadius: 3,
             pointHoverBackgroundColor: CHART_COLORS.GREY,
             pointRadius: byTime ? 0 : 3,
@@ -91,12 +130,12 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
             data: beforeData.map(toMinutes),
           },
           {
-            label: 'After shutdown',
-            backgroundColor: lineColor(line),
+            label: '14 days after',
+            backgroundColor: lineColor(line, darkMode),
             fill: false,
             tension: 0.1,
-            borderColor: lineColor(line),
-            pointBackgroundColor: lineColor(line),
+            borderColor: lineColor(line, darkMode),
+            pointBackgroundColor: lineColor(line, darkMode),
             pointHoverRadius: 3,
             pointHoverBackgroundColor: CHART_COLORS.GREY,
             pointRadius: byTime ? 0 : 3,
@@ -114,29 +153,31 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
             title: {
               display: true,
               text: 'Minutes',
-              color: darkMode ? 'white' : 'black',
+              color: darkMode ? '#a3a19b' : '#63625e',
             },
             ticks: {
               precision: 1,
-              color: darkMode ? 'white' : 'black',
+              color: darkMode ? '#a3a19b' : '#63625e',
             },
             suggestedMin: suggestedYMin,
             suggestedMax: suggestedYMax,
           },
           x: {
             ticks: {
-              color: darkMode ? 'white' : 'black',
+              color: darkMode ? '#a3a19b' : '#63625e',
             },
             type: 'category',
             title: {
-              color: darkMode ? 'white' : 'black',
+              color: darkMode ? '#a3a19b' : '#63625e',
               display: true,
-              text: 'Day of data collection',
+              text: 'Day of the 14-day window',
             },
           },
         },
         responsive: true,
         maintainAspectRatio: false,
+        // Data arrives query by query; update in place quickly instead of replaying a full animation
+        animation: { duration: 200 },
         // Make the tooltip display all 3 datapoints for each x axis entry.
         interaction: {
           mode: 'index',
@@ -148,7 +189,9 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
           legend: {
             display: true,
             labels: {
-              color: darkMode ? 'white' : '',
+              usePointStyle: true,
+              pointStyle: 'line',
+              color: darkMode ? '#f2f1ee' : '#141414',
             },
           },
           tooltip: {
@@ -176,21 +219,7 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
         {
           id: 'customTitleAggregate',
           afterDraw: (chart: ChartJS) => {
-            if (before.isPending || after.isPending) {
-              writeError(chart, 'Loading...');
-            } else if (beforeCount === 0 && afterCount === 0) {
-              writeError(chart);
-            } else if (isFutureShutdown) {
-              writeError(chart, '🔜 Showing historical data only - shutdown has not started yet.');
-            } else if (isOngoingShutdown) {
-              writeError(chart, '🚧 Shutdown in progress - data collection ongoing.');
-            } else if (
-              isFinishedShutdown &&
-              !isOlderThanTwoWeeks &&
-              afterCount < afterData.length
-            ) {
-              writeError(chart, '✅ Shutdown complete - recent data may still be processing.');
-            }
+            if (overlayRef.current) writeError(chart, overlayRef.current);
           },
         },
         ChartjsPluginWatermark,

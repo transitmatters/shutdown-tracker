@@ -8,10 +8,10 @@ export const hexWithAlpha = (hexColor: string, alpha: number) => {
 
 export const COLORS = {
   mbta: {
-    red: '#D13434',
+    red: '#da291c',
     orange: '#ed8b00',
     blue: '#003da5',
-    green: '#00834d',
+    green: '#00843d',
     bus: '#FFC72C',
     commuterRail: '#80276c',
   },
@@ -48,5 +48,16 @@ export const CHART_COLORS = {
   BLOCKS: hexWithAlpha('#202020', 0.2),
 };
 
-export const lineColor = (line: Lines | 'commuter-rail') =>
-  line === 'commuter-rail' || isCommuterRail(line) ? COLORS.mbta.commuterRail : COLORS.mbta[line];
+// Lightened for dark mode so strokes keep 3:1 against the near-black ground (matches index.css)
+const DARK_LINE_COLORS = {
+  red: '#ef4a3d',
+  orange: '#f59a1b',
+  blue: '#5b8be0',
+  green: '#2fae66',
+  commuterRail: '#c065ab',
+};
+
+export const lineColor = (line: Lines | 'commuter-rail', dark = false) => {
+  const palette = dark ? DARK_LINE_COLORS : COLORS.mbta;
+  return line === 'commuter-rail' || isCommuterRail(line) ? palette.commuterRail : palette[line];
+};

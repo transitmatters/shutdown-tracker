@@ -25,10 +25,50 @@ export default {
       '2xl': '1536px',
     },
     fontFamily: {
-      display: ['Helvetica', 'sans-serif'],
+      sans: [
+        '"Schibsted Grotesk"',
+        '"Schibsted Fallback"',
+        'ui-sans-serif',
+        'system-ui',
+        'sans-serif',
+      ],
+      display: [
+        '"Schibsted Grotesk"',
+        '"Schibsted Fallback"',
+        'ui-sans-serif',
+        'system-ui',
+        'sans-serif',
+      ],
     },
     extend: {
+      // Type roles, named for their job. One family; rank is carried by size, weight and tone.
+      fontSize: {
+        caption: ['12px', { lineHeight: '16px' }],
+        label: ['13px', { lineHeight: '18px' }],
+        meta: ['15px', { lineHeight: '22px' }],
+        body: ['16px', { lineHeight: '25px' }],
+        item: ['17px', { lineHeight: '24px' }],
+        lane: ['20px', { lineHeight: '26px' }],
+        section: ['22px', { lineHeight: '28px', letterSpacing: '-0.02em' }],
+        figure: ['36px', { lineHeight: '40px', letterSpacing: '-0.03em' }],
+        title: [
+          'clamp(1.75rem, 1.25rem + 1.4vw, 2.125rem)',
+          { lineHeight: '1.12', letterSpacing: '-0.03em' },
+        ],
+        display: [
+          'clamp(1.75rem, 1rem + 2.6vw, 2.5rem)',
+          { lineHeight: '1', letterSpacing: '-0.035em' },
+        ],
+      },
       colors: {
+        paper: 'var(--paper)',
+        ink: 'var(--ink)',
+        mute: 'var(--mute)',
+        rule: 'var(--rule)',
+        'masthead-rule': 'var(--masthead-rule)',
+        wash: 'var(--wash)',
+        good: 'var(--good)',
+        bad: 'var(--bad)',
         design: {
           darkGrey: '#353535',
           sideBar: '#403E3E',
