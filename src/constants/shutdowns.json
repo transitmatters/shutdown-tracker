@@ -587,6 +587,38 @@
     {
       "start_station": "North Station",
       "end_station": "Babcock Street",
+      "start_date": "2026-12-04",
+      "stop_date": "2026-12-07",
+      "reason": "Green Line central tunnel signal system replacement and related work",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
+    },
+    {
+      "start_station": "North Station",
+      "end_station": "Brookline Hills",
+      "start_date": "2026-12-04",
+      "stop_date": "2026-12-07",
+      "reason": "Green Line central tunnel signal system replacement and related work",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
+    },
+    {
+      "start_station": "North Station",
+      "end_station": "Heath Street",
+      "start_date": "2026-12-04",
+      "stop_date": "2026-12-07",
+      "reason": "Green Line central tunnel signal system replacement and related work",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
+    },
+    {
+      "start_station": "North Station",
+      "end_station": "Saint Marys Street",
+      "start_date": "2026-12-04",
+      "stop_date": "2026-12-07",
+      "reason": "Green Line central tunnel signal system replacement and related work",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
+    },
+    {
+      "start_station": "North Station",
+      "end_station": "Babcock Street",
       "start_date": "2027-01-09",
       "stop_date": "2027-01-10",
       "reason": "Final Green Line central tunnel signal upgrades ahead of the Type 10 cars",
@@ -1701,6 +1733,14 @@
     },
     {
       "start_station": "Bowdoin",
+      "end_station": "Orient Heights",
+      "start_date": "2026-12-12",
+      "stop_date": "2026-12-20",
+      "reason": "Track renewal: tie and rail replacement, rail resurfacing, and full-depth track reconstruction",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
+    },
+    {
+      "start_station": "Bowdoin",
       "end_station": "Airport",
       "start_date": "2027-06-18",
       "stop_date": "2027-06-27",
@@ -2417,6 +2457,14 @@
       "reason": "South Station Tower 1 work; use the Orange Line"
     },
     {
+      "start_station": "Needham Heights",
+      "end_station": "South Station",
+      "start_date": "2026-12-04",
+      "stop_date": "2026-12-06",
+      "reason": "Starting at approximately 11pm on December 4; West Roxbury Parkway Bridge replacement",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
+    },
+    {
       "start_station": "Forest Hills",
       "end_station": "South Station",
       "start_date": "2027-03-20",
@@ -2658,6 +2706,14 @@
       "start_date": "2026-11-07",
       "stop_date": "2026-11-08",
       "alert": "https://www.mbta.com/news/2026-10-16/mbta-continues-modernizing-and-investing-improve-reliability-accessibility-and-more"
+    },
+    {
+      "start_station": "Framingham",
+      "end_station": "South Station",
+      "start_date": "2026-12-04",
+      "stop_date": "2026-12-06",
+      "reason": "Worcester Line track and signal improvements",
+      "alert": "https://www.mbta.com/news/2026-11-16/upcoming-december-mbta-construction-work-improve-service-reliability-and"
     },
     {
       "start_station": "Framingham",
