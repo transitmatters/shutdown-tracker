@@ -10,7 +10,7 @@ import { capitalize } from '../../styles';
 import { Shutdown } from '../../types';
 import { getComparisonWindows, getFormattedTimeString } from '../../utils/date';
 import { eventStatus, formatRange, relativeLabel } from '../../utils/events';
-import { isCommuterRail, lineDisplayName } from '../../utils/lines';
+import { dashboardTripsUrl, isCommuterRail, lineDisplayName } from '../../utils/lines';
 import { directionName, findStopsBetween, stopIdsForStations } from '../../utils/stations';
 import TravelTimesChart from '../charts/TravelTimesChart';
 import { LineBullet } from '../strip/LineBullet';
@@ -88,7 +88,15 @@ const ChangeText = ({ change }: { change?: number }) => {
   );
 };
 
-const Stats = ({ summary, note }: { summary: MetricSummary; note: string }) => (
+const Stats = ({
+  summary,
+  note,
+  dashboardUrl,
+}: {
+  summary: MetricSummary;
+  note: string;
+  dashboardUrl: string;
+}) => (
   <aside>
     <dl>
       <Stat label="14 days before">
@@ -102,6 +110,16 @@ const Stats = ({ summary, note }: { summary: MetricSummary; note: string }) => (
       </Stat>
     </dl>
     <p className="mt-4 text-label text-mute">{note}</p>
+    <p className="mt-4 text-meta">
+      <a
+        href={dashboardUrl}
+        target="_blank"
+        rel="noreferrer"
+        className="font-bold text-ink underline decoration-rule decoration-2 hover:decoration-ink"
+      >
+        See this trip on the data dashboard
+      </a>
+    </p>
   </aside>
 );
 
@@ -295,6 +313,13 @@ const ShutdownDetails = ({ line, shutdown }: ShutdownDetailsProps) => {
               afterData[selectedMetric.key]
             )}
             note={`${sameStation ? `Measured at ${from.stop_name}.` : selectedMetric.describe(from.stop_name, to.stop_name)} ${windowNote}`}
+            dashboardUrl={dashboardTripsUrl({
+              line,
+              fromStopId: fromStopIds?.[0],
+              toStopId: toStopIds?.[0],
+              startDate: windows.before.start,
+              endDate: windows.after.end,
+            })}
           />
         )}
       </div>
