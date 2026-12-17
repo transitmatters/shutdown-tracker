@@ -14,7 +14,7 @@ import { stations } from '../../constants/stations';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { LineFilter, useStore } from '../../store';
 import { eventStatus, eventsFor } from '../../utils/events';
-import { isLine, isLineFilter, lineDisplayName } from '../../utils/lines';
+import { findLineFilter, isLine, isLineFilter, lineDisplayName } from '../../utils/lines';
 
 interface SearchParams {
   start_station?: string;
@@ -29,11 +29,16 @@ const str = (value: unknown) => (typeof value === 'string' && value ? value : un
 
 export const Route = createFileRoute('/$line/')({
   component: LinePage,
-  // Send unknown lines (e.g. /mattapan, /Red, a typo) to every shutdown instead of an empty page
-  beforeLoad: ({ params }) => {
-    if (!isLineFilter(params.line)) {
-      throw redirect({ to: '/$line', params: { line: 'all' }, replace: true });
-    }
+  // Fix the case of a known line (/Red → /red, keeping any shutdown in the search),
+  // and send unknown lines (/mattapan, a typo) to every shutdown
+  beforeLoad: ({ params, search }) => {
+    if (isLineFilter(params.line)) return;
+    const match = findLineFilter(params.line);
+    throw redirect(
+      match
+        ? { to: '/$line', params: { line: match }, search, replace: true }
+        : { to: '/$line', params: { line: 'all' }, replace: true }
+    );
   },
   validateSearch: (search: Record<string, unknown>): SearchParams => ({
     start_station: str(search.start_station),
