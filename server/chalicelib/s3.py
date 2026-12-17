@@ -1,14 +1,21 @@
+from functools import cache
 import boto3
 import botocore
 import zlib
 
 BUCKET = "mbtashutdowns.info"
-s3 = boto3.client("s3", config=botocore.client.Config(max_pool_connections=15))
+
+
+@cache
+def _client():
+    # Created on first use, not at import: the travel-time routes never touch S3, so local dev
+    # works even when AWS credentials can't be loaded (e.g. `aws login` without botocore[crt]).
+    return boto3.client("s3", config=botocore.client.Config(max_pool_connections=15))
 
 
 # General downloading/uploading
 def download(key, encoding="utf8", compressed=True):
-    obj = s3.get_object(Bucket=BUCKET, Key=key)
+    obj = _client().get_object(Bucket=BUCKET, Key=key)
     s3_data = obj["Body"].read()
     if not compressed:
         return s3_data.decode(encoding)
