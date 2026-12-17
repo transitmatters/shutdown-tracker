@@ -1,6 +1,6 @@
 import 'chartjs-adapter-date-fns';
 
-import React, { MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Bar } from 'react-chartjs-2';
 import { useNavigate } from '@tanstack/react-router';
 import dayjs from 'dayjs';
@@ -14,10 +14,8 @@ import { isCommuterRail, lineDisplayName, matchesLineFilter } from '../utils/lin
 import { shutdowns } from '../constants/shutdowns';
 import { watermarkLayout } from '../utils/watermark';
 import { useBreakpoint } from '../hooks/useBreakpoint';
-import { cardStyles } from '../constants/styles';
 import { Shutdown } from '../types';
 import { abbreviateStationName } from '../constants/stations';
-import { CalendarSubscribeButton } from './CalendarSubscribeButton';
 
 dayjs.extend(utc);
 
@@ -48,18 +46,7 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
   const isMobile = !useBreakpoint('sm');
 
   const ref = useRef();
-  const divRef = useRef<HTMLDivElement>();
-  const [distanceToBottom, setDistanceToBottom] = useState(0);
-
   const navigate = useNavigate({});
-
-  useEffect(() => {
-    if (divRef.current) {
-      const rect = divRef.current.getBoundingClientRect();
-      const distance = window.innerHeight - rect.bottom;
-      setDistanceToBottom(Math.max(distance - 50, 500));
-    }
-  }, []);
 
   // Calculate the maximum date to show: 1 year ahead or latest shutdown, whichever is smaller
   const maxDateToShow = useMemo(() => {
@@ -151,28 +138,29 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
 
   const singleDataset = Object.keys(mappedShutdowns).length <= 1;
 
+  const xMin = range === 'upcoming' ? dayjs(new Date()) : dayjs(new Date(2023, 11, 10));
+  const xMax = range === 'past' ? dayjs(new Date()) : maxDateToShow;
+  const spanMonths = xMax.diff(xMin, 'month');
+  const monthStep = spanMonths > 30 ? 3 : spanMonths > 14 ? 2 : 1;
+
+  // One row per segment, plus room for the axis
+  const chartHeight = Math.max(240, routes.length * 26 + 70);
+
   return (
-    <div className={`w-full overflow-y-hidden ${cardStyles}`}>
-      <div className="flex justify-between">
-        <div className="text-2xl font-medium">Timeline</div>
-        <CalendarSubscribeButton />
-      </div>
-      <div
-        ref={divRef as MutableRefObject<HTMLDivElement>}
-        className="ml-2 sm:ml-0 flex flex-row gap-4"
-        style={{ height: distanceToBottom }}
-      >
+    <figure className="mb-8 w-full">
+      <figcaption className="sr-only">Chart of shutdowns by segment and date</figcaption>
+      <div className="relative" style={{ height: chartHeight }}>
         <Bar
           ref={ref}
           id={`gnatt-chart`}
-          height={distanceToBottom}
+          height={chartHeight}
           data={{
             labels: routes,
             datasets: Object.entries(mappedShutdowns).map(([line, s]) => {
               const datasetObject: ChartDataset<'bar', typeof s> = {
                 borderWidth: 2,
-                borderColor: lineColor(line as Lines | 'commuter-rail'),
-                backgroundColor: lineColor(line as Lines | 'commuter-rail'),
+                borderColor: lineColor(line as Lines | 'commuter-rail', darkMode),
+                backgroundColor: lineColor(line as Lines | 'commuter-rail', darkMode),
                 borderSkipped: false,
                 // Single-day shutdowns start and stop on the same date, so keep them visible
                 minBarLength: 4,
@@ -199,6 +187,7 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
                     : dayjs(new Date(2023, 11, 10)).toISOString(),
                 max:
                   range === 'past' ? dayjs(new Date()).toISOString() : maxDateToShow.toISOString(),
+                // Fewer ticks over long spans so labels can stay horizontal
                 time: { unit: 'month' },
                 adapters: {
                   date: {
@@ -207,15 +196,30 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
                 },
                 display: true,
                 offset: true,
+                grid: { color: darkMode ? '#2e2d2a' : '#ece9e3' },
                 ticks: {
-                  color: darkMode ? 'white' : 'black',
+                  color: darkMode ? '#a3a19b' : '#63625e',
+                  font: { size: 12 },
+                  stepSize: monthStep,
+                  maxRotation: 0,
+                  autoSkip: true,
+                  autoSkipPadding: 16,
+                  // "Jan / 2025" where the year changes (and on the first tick), else just "Feb"
+                  callback: (value, index, ticks) => {
+                    const date = dayjs(value);
+                    const prev = ticks[index - 1];
+                    const newYear = !prev || dayjs(prev.value).year() !== date.year();
+                    return newYear ? [date.format('MMM'), date.format('YYYY')] : date.format('MMM');
+                  },
                 },
               },
               y: {
                 position: 'top',
                 beginAtZero: true,
+                grid: { color: darkMode ? '#2e2d2a' : '#ece9e3' },
                 ticks: {
-                  color: darkMode ? 'white' : 'black',
+                  color: darkMode ? '#f2f1ee' : '#141414',
+                  font: { size: 12 },
                   // Put the commuter rail route on its own line so labels fit on phones
                   callback: function (value) {
                     const label = this.getLabelForValue(value as number);
@@ -273,7 +277,7 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
                     type: 'line',
                     xMin: dayjs(new Date()).toISOString(),
                     xMax: dayjs(new Date()).toISOString(),
-                    borderColor: 'tm-bg-grey',
+                    borderColor: darkMode ? '#f2f1ee' : '#141414',
                     borderWidth: 2,
                     label: {
                       content: 'Today',
@@ -287,7 +291,6 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
           }}
         />
       </div>
-      <div className="text-xs italic">* dates subject to change</div>
-    </div>
+    </figure>
   );
 };

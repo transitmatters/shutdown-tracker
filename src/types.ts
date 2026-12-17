@@ -34,6 +34,7 @@ export type Shutdown = {
   start_station: Station;
   end_station: Station;
   reason?: string;
+  alert?: string;
 };
 
 export type Shutdowns = {
