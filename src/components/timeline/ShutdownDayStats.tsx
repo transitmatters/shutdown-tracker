@@ -86,8 +86,8 @@ export const HowItsCounted = () => (
     >
       <p>Darker cells: more of that year closed.</p>
       <p className="mt-2">
-        Weekdays count closed days; weekends count each Saturday–Sunday once, with a Friday that
-        runs into it.
+        Each weekend counts once. Fridays count as weekdays, unless the shutdown starts that Friday
+        and continues into the weekend.
       </p>
       <p className="mt-2 text-mute">
         Partial-day closures count as full days, and scheduled dates may change.
