@@ -68,7 +68,7 @@ const ValueText = ({ value }: { value: MetricValue }) => {
 };
 
 const Stat = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div className="border-b border-rule py-4 first:border-t-2 first:border-t-ink">
+  <div className="border-b border-rule py-4 first:border-t first:border-t-rule">
     <dt className="text-meta font-bold text-mute">{label}</dt>
     <dd className="mt-1 text-figure font-extrabold tabular-nums">{children}</dd>
   </div>
@@ -158,7 +158,8 @@ const ShutdownDetails = ({ line, shutdown }: ShutdownDetailsProps) => {
             ← {lineDisplayName(line)} timeline
           </Link>
           <h2 className="mt-2 flex items-start gap-3 text-title font-extrabold">
-            <span className="mt-1 md:mt-1.5">
+            {/* One title line tall (the title's 1.12 line height), so the bullet centres on line one */}
+            <span className="flex h-[1.12em] shrink-0 items-center">
               <LineBullet line={line} />
             </span>
             <span>

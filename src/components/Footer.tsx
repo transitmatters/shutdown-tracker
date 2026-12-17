@@ -7,13 +7,7 @@ const links = [
 
 const Footer = () => (
   <footer className="mx-auto mt-10 flex max-w-[1440px] flex-col gap-3 border-t border-rule px-5 py-6 text-meta text-mute md:flex-row md:items-center md:justify-between md:px-14">
-    <p>
-      A project of{' '}
-      <a href="https://transitmatters.org" className="font-bold text-ink hover:underline">
-        TransitMatters
-      </a>
-      . Dates come from MBTA announcements and are subject to change.
-    </p>
+    <p>Dates come from MBTA announcements and are subject to change.</p>
     <nav aria-label="TransitMatters" className="flex gap-5">
       {links.map((link) => (
         <a

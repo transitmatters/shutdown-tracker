@@ -14,6 +14,8 @@ colors:
   ink-dark: "#f2f1ee"
   mute-dark: "#a3a19b"
   rule-dark: "#2e2d2a"
+  masthead-rule: "#141414"
+  masthead-rule-dark: "#4d4b46"
   wash-dark: "#1c1c1a"
   good-dark: "#5fc08d"
   bad-dark: "#f08a80"
@@ -176,7 +178,7 @@ Both themes are the same drawing: dark mode swaps paper and ink and lightens eac
 **Key Characteristics:**
 - Strip diagrams (horizontal on rows, vertical for station lists) are the signature and the primary visual.
 - Line color appears only as line identity: strokes, bullets, filter dots, the month ribbon, chart series.
-- Flat ink-on-paper; structure from rules (3px masthead, 2px section tops, 1px row dividers), not boxes.
+- Flat ink-on-paper; structure from rules (one 3px masthead rule, 1px row dividers), not boxes.
 - One typeface, heavy weights (700 and 800) for anything a rider scans for.
 - Ink-outlined pill controls that invert to solid ink on hover or selection.
 
@@ -185,7 +187,7 @@ Both themes are the same drawing: dark mode swaps paper and ink and lightens eac
 Paper and ink with a warm-grey support set; the only saturated colors are the five MBTA line colors and a muted green/red pair for measured change.
 
 ### Primary
-- **Ink** (`ink`): text, outlines on every control, the masthead rule, section-top rules, the strong rings at shutdown ends, selected states (solid ink fill, paper text), the focus outline.
+- **Ink** (`ink`): text, outlines on every control, the masthead rule (light theme), the strong rings at shutdown ends, selected states (solid ink fill, paper text), the focus outline.
 
 ### Line Identity (MBTA)
 - **Red Line Red** (`line-red`), **Orange Line Orange** (`line-orange`), **Blue Line Blue** (`line-blue`), **Green Line Green** (`line-green`), **Commuter Rail Purple** (`line-cr`): the stroke of each strip, the fill of each line bullet, the dot in each line filter chip, filled months in the month ribbon, and the "after/during" series in charts. Each has a `-dark` variant for dark mode, lightened to keep 3:1 against `paper-dark`; strokes, dots, ribbon cells, and chart series switch to it. Line bullets are the exception: they keep the official light fills in both themes, because a bullet is a filled sign that must hold contrast for its code, not a stroke on the ground. They are served as `var(--line-*)` from `src/index.css`.
@@ -229,7 +231,7 @@ Paper and ink with a warm-grey support set; the only saturated colors are the fi
 ### Named Rules
 **The Three Weights Rule.** 800 for display, title, section, lane, figure, and the emphasized station; 700 for items, row dates, labels that name things, controls, and links; 400 for body and meta. No 600.
 
-**The Tabular Dates Rule.** Every date range, countdown, and measured value uses tabular figures so columns of dates align.
+**The Tabular Figures Rule.** Countdowns and measured values use tabular figures so their columns align. Date ranges do not: this face's tabular set widens the comma, so dates set in proportional figures.
 
 **The Named Roles Rule.** Set text with a role token, never a raw pixel size. The only raw sizes are the line bullet's codes, which belong to the bullet sign (see Components).
 
@@ -248,7 +250,7 @@ Breakpoints are Tailwind defaults: 640, 768, 1024, 1280, 1536px.
 
 ## Elevation & Depth
 
-Flat. Content sits directly on paper with no shadows and no card surfaces; depth is expressed with rule weight (3px, 2px, 1px) and ink versus mute. Shadows exist only on things that float above the page and must separate from it.
+Flat. Content sits directly on paper with no shadows and no card surfaces; depth is expressed with rule weight (the one 3px masthead rule, then 1px) and ink versus mute. Shadows exist only on things that float above the page and must separate from it.
 
 ### Shadow Vocabulary
 - **Dialog lift** (`box-shadow: 0 12px 40px rgba(0,0,0,0.25)`): the calendar subscribe dialog, over a 50% black scrim.
@@ -266,7 +268,7 @@ Two families: pills and circles for anything interactive or diagrammatic, gentle
 - **Circles:** line bullets (24, 30, 36px), station rings (10px with a 2px line-colored border; 16px with a 3px ink border at shutdown ends), filter-chip dots (10px).
 - **Round-capped strokes:** strip lines are 8px tall, fully rounded at their ends.
 - **Rectangles:** station search field (10px radius, 2px ink border), dialog (12px, 1.5px ink border), error and copy panels (8px), month ribbon cells (5px).
-- **Rules:** 3px ink under the masthead and under the active nav or tab; 2px ink on top of lists and stat groups; 1px warm rule between rows; 2px rule on the left of Commuter Rail route items.
+- **Rules:** one 3px rule under the masthead (`masthead-rule`: ink in light, `#4d4b46` in dark so it doesn't glare); a 3px ink underline marks the active nav item or tab; 1px warm rule on top of lists and stat groups and between rows; 2px rule on the left of Commuter Rail route items.
 
 ## Components
 
@@ -294,11 +296,11 @@ Ink-outlined pills that invert on hover; the same move for every action.
 - **Options:** a floating list with a 1.5px ink border, 10px radius, and menu lift; each option is bullet, bold station name, and the line name right-aligned in mute; the focused option fills with wash.
 
 ### Navigation
-- **Masthead:** title in display type; beneath it "by" in label mute followed by the TransitMatters wordmark image (15px tall, linked to transitmatters.org; `Logo_wordmark.png` in light, `TMLogo.png` in dark); a 3px ink rule under the whole header.
-- **Primary nav:** "Now" and "Timeline" in meta at 700 (body size from md); active is ink with a 3px ink underline, inactive is mute and turns ink on hover.
+- **Masthead:** title in display type; beneath it "by" in label mute followed by the TransitMatters wordmark image (15px tall, linked to transitmatters.org; `Logo_wordmark.png` in light, `TMLogo.png` in dark); a 3px `masthead-rule` under the whole header (ink in light, muted `#4d4b46` in dark). It is the only heavy rule on the site.
+- **Primary nav:** "Now" and "Timeline" in meta at 700 (body size from md); each is a 40px-tall flex item so it shares a centre line with the Subscribe and theme buttons; active is ink with a 3px text underline offset 9px (`aria-current="page"`), inactive is mute and turns ink on hover.
 - **Tabs (details metrics):** the same underline language in item at 700 over a 1px rule.
 - **Text links:** bold ink with a 2px rule-colored underline that darkens to ink on hover.
-- **Footer:** 1px rule above, attribution "A project of TransitMatters", and bold ink links (About, Join, Donate, Source code).
+- **Footer:** 1px rule above, the note "Dates come from MBTA announcements and are subject to change.", and bold ink links (About, Join, Donate, Source code).
 
 ### Strip (signature)
 A line's strip diagram drawn horizontally across a row.
@@ -327,7 +329,7 @@ A definition list on the right of the details view: a 2px ink rule on top, 1px r
 - **Do** draw a shutdown as a dotted span of its line color between two ink rings, on a horizontal or vertical strip.
 - **Do** keep every saturated color tied to an MBTA line and place it beside that line's name.
 - **Do** use the dark-mode line variants (`line-*-dark`) whenever dark mode is on, in charts as well as strips.
-- **Do** separate content with rules (3px ink masthead, 2px ink list tops, 1px warm rule rows) instead of boxes.
+- **Do** separate content with rules (the one 3px masthead rule, 1px warm rule everywhere else) instead of boxes.
 - **Do** make every action an ink-outlined pill that inverts to solid ink on hover or selection.
 - **Do** set dates, countdowns, and measured values in bold tabular figures.
 - **Do** set text with the named type roles and the three weights (800, 700, 400).

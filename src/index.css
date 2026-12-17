@@ -41,6 +41,8 @@
   --ink: #141414;
   --mute: #63625e;
   --rule: #e4e2dd;
+  /* The one heavy rule, under the masthead: ink in light, a muted grey in dark so it doesn't glare */
+  --masthead-rule: #141414;
   --wash: #f4f3ef;
   --good: #1f7a4d;
   --bad: #b3261e;
@@ -58,6 +60,7 @@
   --ink: #f2f1ee;
   --mute: #a3a19b;
   --rule: #2e2d2a;
+  --masthead-rule: #4d4b46;
   --wash: #1c1c1a;
   --good: #5fc08d;
   --bad: #f08a80;

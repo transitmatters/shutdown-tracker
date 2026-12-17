@@ -65,6 +65,7 @@ export default {
         ink: 'var(--ink)',
         mute: 'var(--mute)',
         rule: 'var(--rule)',
+        'masthead-rule': 'var(--masthead-rule)',
         wash: 'var(--wash)',
         good: 'var(--good)',
         bad: 'var(--bad)',

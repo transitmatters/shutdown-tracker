@@ -181,7 +181,7 @@ const StationResults = ({ choice, events, onClear }: StationResultsProps) => {
           )}
         </div>
         <div className="min-w-0">
-          <h3 className="flex items-center gap-2.5 border-b-2 border-ink pb-3 text-section font-extrabold">
+          <h3 className="flex items-center gap-2.5 border-b border-rule pb-3 text-section font-extrabold">
             <LineBullet line={choice.line} size="sm" />
             {choice.name}
             <span className="font-normal text-mute">· {lineDisplayName(choice.line)}</span>

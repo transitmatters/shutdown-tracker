@@ -77,14 +77,14 @@ export const EventList = ({ events }: { events: ShutdownEvent[] }) => {
 
   if (!events.length) {
     return (
-      <p className="border-t-2 border-ink py-6 text-body text-mute">
+      <p className="border-t border-rule py-6 text-body text-mute">
         No shutdowns match these filters.
       </p>
     );
   }
 
   return (
-    <div className="border-t-2 border-ink">
+    <div className="border-t border-rule">
       {groupByMonth(events).map(([month, monthEvents]) => {
         const date = dayjs(`${month}-01`);
         return (
@@ -96,8 +96,7 @@ export const EventList = ({ events }: { events: ShutdownEvent[] }) => {
             <h3 className="pt-4 text-section font-extrabold md:sticky md:top-0 md:self-start md:pb-4">
               {date.format('MMM')}
               <span className="mt-1 block text-label font-normal tracking-normal text-mute">
-                {date.format('YYYY')} · {monthEvents.length}{' '}
-                {monthEvents.length === 1 ? 'shutdown' : 'shutdowns'}
+                {date.format('YYYY')}
               </span>
             </h3>
             <ul>
