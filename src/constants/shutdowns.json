@@ -1499,8 +1499,8 @@
       "alert": "https://www.mbta.com/projects/2025-planned-closures"
     },
     {
-      "start_station": "Jackson Sq",
-      "end_station": "Jackson Sq",
+      "start_station": "Jackson Square",
+      "end_station": "Jackson Square",
       "start_date": "2025-09-20",
       "stop_date": "2025-09-21",
       "alert": "https://www.mbta.com/projects/2025-planned-closures"
