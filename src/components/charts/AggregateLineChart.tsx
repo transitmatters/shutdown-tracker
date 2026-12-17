@@ -21,6 +21,30 @@ const gapSegment = {
     ctx.p0.skip || ctx.p1.skip ? [6, 6] : undefined,
 };
 
+interface OverlayState {
+  failed: boolean;
+  loading: boolean;
+  beforeCount: number;
+  afterCount: number;
+  afterDays: number;
+  isFutureShutdown: boolean;
+  isOngoingShutdown: boolean;
+  isRecentlyFinished: boolean;
+}
+
+/** The message drawn over the chart, if any. The first matching state wins. */
+const overlayMessage = (state: OverlayState): string | undefined => {
+  if (state.failed) return "Couldn't load all the data";
+  if (state.loading) return 'Loading…';
+  if (state.beforeCount === 0 && state.afterCount === 0) return 'No data for these dates';
+  if (state.isFutureShutdown) return 'Shutdown has not started: showing recent service only';
+  if (state.isOngoingShutdown) return 'Shutdown in progress: after data comes later';
+  if (state.isRecentlyFinished && state.afterCount < state.afterDays) {
+    return 'Recent data may still be processing';
+  }
+  return undefined;
+};
+
 const toMinutes = (point: AggregateDataPoint | null) =>
   point ? Number((point['50%'] / 60).toFixed(2)) : null;
 
@@ -64,22 +88,18 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
 
   const dayLabels = generateDayLabels(beforeData.length);
 
-  const overlay =
-    before.isError || after.isError
-      ? "Couldn't load all the data"
-      : before.isPending || after.isPending
-        ? 'Loading…'
-        : beforeCount === 0 && afterCount === 0
-          ? 'No data for these dates'
-          : isFutureShutdown
-            ? 'Shutdown has not started: showing recent service only'
-            : isOngoingShutdown
-              ? 'Shutdown in progress: after data comes later'
-              : isFinishedShutdown && !isOlderThanTwoWeeks && afterCount < afterData.length
-                ? 'Recent data may still be processing'
-                : undefined;
-  const overlayRef = useRef<string | undefined>(overlay);
-  overlayRef.current = overlay;
+  // Chart.js reads plugins once, at creation, so the overlay plugin reads the message from a ref
+  const overlayRef = useRef<string | undefined>(undefined);
+  overlayRef.current = overlayMessage({
+    failed: before.isError || after.isError,
+    loading: before.isPending || after.isPending,
+    beforeCount,
+    afterCount,
+    afterDays: afterData.length,
+    isFutureShutdown,
+    isOngoingShutdown,
+    isRecentlyFinished: isFinishedShutdown && !isOlderThanTwoWeeks,
+  });
 
   const watermarkOptions = watermarkLayout(isMobile, darkMode);
 
@@ -195,7 +215,6 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
       plugins={[
         {
           id: 'customTitleAggregate',
-          // Chart.js reads plugins once, at creation; read the live message through a ref
           afterDraw: (chart: ChartJS) => {
             if (overlayRef.current) writeError(chart, overlayRef.current);
           },
