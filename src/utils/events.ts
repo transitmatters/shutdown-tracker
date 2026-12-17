@@ -222,9 +222,9 @@ const rowLines = (row: Lines | 'commuter-rail'): Lines[] =>
 /**
  * Shutdowns by year: weekdays closed (in days) and weekends closed (whole weekends).
  * A weekend is one Saturday–Sunday, counted once if either day is closed and filed under its
- * Saturday's year; a closed Friday that runs into a closed Saturday is part of that weekend,
- * not a weekday (Fri→Sat→Sun is 1 weekend). A day counts once per row however many segments
- * close it, and partial-day closures count as full days.
+ * Saturday's year. A Friday belongs to the weekend only when a shutdown starts that day and runs
+ * into Saturday (Fri→Sat→Sun is 1 weekend); any other closed Friday is a weekday. A day counts
+ * once per row however many segments close it, and partial-day closures count as full days.
  */
 export const shutdownDaysByYear = (filter: LineFilter): DayStatsRow[] => {
   const rows: (Lines | 'commuter-rail')[] =
@@ -236,11 +236,17 @@ export const shutdownDaysByYear = (filter: LineFilter): DayStatsRow[] => {
 
   return rows.map((row) => {
     const days = new Set<string>();
+    // Days some shutdown closes as an ordinary day, not as a Friday leading into its weekend
+    const ordinaryDays = new Set<string>();
     rowLines(row).forEach((line) =>
       (shutdowns[line] ?? []).forEach((sd) => {
+        const start = dayjs(sd.start_date);
         const stop = dayjs(sd.stop_date);
-        for (let d = dayjs(sd.start_date); !d.isAfter(stop, 'day'); d = d.add(1, 'day')) {
-          days.add(d.format('YYYY-MM-DD'));
+        const opensWeekend = start.day() === 5 && stop.isAfter(start, 'day');
+        for (let d = start; !d.isAfter(stop, 'day'); d = d.add(1, 'day')) {
+          const day = d.format('YYYY-MM-DD');
+          days.add(day);
+          if (!(opensWeekend && d.isSame(start, 'day'))) ordinaryDays.add(day);
         }
       })
     );
@@ -257,9 +263,7 @@ export const shutdownDaysByYear = (filter: LineFilter): DayStatsRow[] => {
       if (dow === 6 || dow === 0) {
         // Key each weekend by its Saturday so Sat and Sun count once together
         weekends.add((dow === 6 ? date : date.subtract(1, 'day')).format('YYYY-MM-DD'));
-      } else if (dow === 5 && days.has(date.add(1, 'day').format('YYYY-MM-DD'))) {
-        // A Friday that runs into the weekend belongs to it
-      } else {
+      } else if (ordinaryDays.has(day)) {
         countFor(date.year()).weekday += 1;
       }
     });
