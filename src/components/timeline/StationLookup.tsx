@@ -132,9 +132,13 @@ export const StationLookup = ({ selected, onSelect }: StationLookupProps) => {
 const eventsAtStation = ({ line, name }: StationChoice) =>
   allEvents().filter((event) => event.line === line && eventStopNames(event).has(name));
 
+const closedCount = (path: Station[], closed: Set<string>) =>
+  path.filter((s) => closed.has(s.stop_name)).length;
+
 /** The slice of the line around your station and the shutdowns that reach it. */
 const stripWindow = (path: Station[], keep: Set<string>) => {
   const indexes = path.flatMap((s, i) => (keep.has(s.stop_name) ? [i] : []));
+  if (!indexes.length) return { before: 0, stations: path, after: 0, path };
   const lo = Math.max(0, Math.min(...indexes) - 2);
   const hi = Math.min(path.length - 1, Math.max(...indexes) + 2);
   return { before: lo, stations: path.slice(lo, hi + 1), after: path.length - 1 - hi, path };
@@ -154,7 +158,12 @@ const StationResults = ({ choice, events, onClear }: StationResultsProps) => {
     .slice(-3)
     .reverse();
   const closed = new Set(ahead.flatMap((e) => [...eventStopNames(e)]));
-  const path = branchPath(choice.line, station?.branches?.[0] ?? null);
+  // A trunk station sits on several branches; draw the one that shows the most closed stops
+  const path = (station?.branches?.length ? station.branches : [null])
+    .map((branch) => branchPath(choice.line, branch))
+    .reduce((best, candidate) =>
+      closedCount(candidate, closed) > closedCount(best, closed) ? candidate : best
+    );
   const view = stripWindow(path, new Set([choice.name, ...closed]));
 
   return (

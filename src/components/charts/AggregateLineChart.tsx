@@ -13,6 +13,7 @@ import { watermarkLayout } from '../../utils/watermark';
 import { AggregateDataPoint } from '../../api/types';
 import { useStore } from '../../store';
 import { alignToWindow } from '../../utils/travelTimes';
+import { eventStatus } from '../../utils/events';
 import { AggregateLineProps } from './types';
 
 // Dash the line where it bridges over days with no data
@@ -78,10 +79,11 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
   const afterCount = afterData.filter(Boolean).length;
 
   const isOlderThanTwoWeeks = dayjs().diff(dayjs(shutdown.stop_date), 'day') > 14;
-  const isFutureShutdown = dayjs().isBefore(dayjs(shutdown.start_date));
-  const isOngoingShutdown =
-    dayjs().isAfter(dayjs(shutdown.start_date)) && dayjs().isBefore(dayjs(shutdown.stop_date));
-  const isFinishedShutdown = dayjs().isAfter(dayjs(shutdown.stop_date));
+  // Same definition the stats column uses, so the two never disagree (e.g. on the last day)
+  const status = eventStatus(shutdown);
+  const isFutureShutdown = status === 'upcoming';
+  const isOngoingShutdown = status === 'active';
+  const isFinishedShutdown = status === 'completed';
 
   const ref = useRef();
   const isMobile = !useBreakpoint('md');
@@ -91,7 +93,8 @@ export const AggregateLineChart: React.FC<AggregateLineProps> = ({
   // Chart.js reads plugins once, at creation, so the overlay plugin reads the message from a ref
   const overlayRef = useRef<string | undefined>(undefined);
   overlayRef.current = overlayMessage({
-    failed: before.isError || after.isError,
+    // The after window is in the future until the shutdown ends, so its errors don't count yet
+    failed: before.isError || (isFinishedShutdown && after.isError),
     loading: before.isPending || after.isPending,
     beforeCount,
     afterCount,

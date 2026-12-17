@@ -115,6 +115,8 @@ const ShutdownDetails = ({ line, shutdown }: ShutdownDetailsProps) => {
 
   const from = isReversed ? shutdown.end_station : shutdown.start_station;
   const to = isReversed ? shutdown.start_station : shutdown.end_station;
+  // A shutdown can start and end at one station (e.g. Jackson Sq); it has no direction to pick
+  const sameStation = shutdown.start_station.stop_name === shutdown.end_station.stop_name;
   const directions = [
     capitalize(directionName(shutdown.start_station, shutdown.end_station, line)),
     capitalize(directionName(shutdown.end_station, shutdown.start_station, line)),
@@ -162,10 +164,14 @@ const ShutdownDetails = ({ line, shutdown }: ShutdownDetailsProps) => {
             <span className="flex h-[1.12em] shrink-0 items-center">
               <LineBullet line={line} />
             </span>
-            <span>
-              {shutdown.start_station.stop_name} <span className="font-normal text-mute">to</span>{' '}
-              {shutdown.end_station.stop_name}
-            </span>
+            {sameStation ? (
+              <span>{shutdown.start_station.stop_name}</span>
+            ) : (
+              <span>
+                {shutdown.start_station.stop_name} <span className="font-normal text-mute">to</span>{' '}
+                {shutdown.end_station.stop_name}
+              </span>
+            )}
           </h2>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-meta text-mute">
             <span className="rounded-full border-[1.5px] border-ink px-2.5 py-0.5 text-label font-bold text-ink">
@@ -186,26 +192,28 @@ const ShutdownDetails = ({ line, shutdown }: ShutdownDetailsProps) => {
           </p>
           {shutdown.reason && <p className="mt-1.5 max-w-[70ch] text-body">{shutdown.reason}</p>}
         </div>
-        <div
-          role="group"
-          aria-label="Direction of travel"
-          className="flex w-max shrink-0 overflow-hidden rounded-full border-[1.5px] border-ink text-meta font-bold"
-        >
-          {directions.map((name, i) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={isReversed === (i === 1)}
-              onClick={() => setIsReversed(i === 1)}
-              className={classNames(
-                'px-4 py-2 transition-colors',
-                isReversed === (i === 1) ? 'bg-ink text-paper' : 'hover:bg-wash'
-              )}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        {!sameStation && (
+          <div
+            role="group"
+            aria-label="Direction of travel"
+            className="flex w-max shrink-0 overflow-hidden rounded-full border-[1.5px] border-ink text-meta font-bold"
+          >
+            {directions.map((name, i) => (
+              <button
+                key={i === 0 ? 'forward' : 'reverse'}
+                type="button"
+                aria-pressed={isReversed === (i === 1)}
+                onClick={() => setIsReversed(i === 1)}
+                className={classNames(
+                  'px-4 py-2 transition-colors',
+                  isReversed === (i === 1) ? 'bg-ink text-paper' : 'hover:bg-wash'
+                )}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {routeType === 'cr' && (
@@ -286,7 +294,7 @@ const ShutdownDetails = ({ line, shutdown }: ShutdownDetailsProps) => {
               beforeData[selectedMetric.key],
               afterData[selectedMetric.key]
             )}
-            note={`${selectedMetric.describe(from.stop_name, to.stop_name)} ${windowNote}`}
+            note={`${sameStation ? `Measured at ${from.stop_name}.` : selectedMetric.describe(from.stop_name, to.stop_name)} ${windowNote}`}
           />
         )}
       </div>

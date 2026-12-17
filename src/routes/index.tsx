@@ -66,7 +66,6 @@ const Title = ({ event }: { event: ShutdownEvent }) => {
 
 const StatusLine = ({ events }: { events: ShutdownEvent[] }) => {
   const active = events.filter((e) => eventStatus(e) === 'active');
-  const next = events.find((e) => eventStatus(e) === 'upcoming');
   const date = dayjs().format('dddd, MMMM D');
 
   return (
@@ -81,12 +80,7 @@ const StatusLine = ({ events }: { events: ShutdownEvent[] }) => {
       ) : (
         <p className="text-section font-extrabold">No shutdowns today.</p>
       )}
-      <p className="text-meta text-mute">
-        {date}
-        {!active.length &&
-          next &&
-          ` · the next one starts ${dayjs(next.start_date).format('MMM D')}`}
-      </p>
+      <p className="text-meta text-mute">{date}</p>
     </section>
   );
 };

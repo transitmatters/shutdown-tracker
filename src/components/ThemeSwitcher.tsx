@@ -13,8 +13,14 @@ const ThemeSwitcher = () => {
   useEffect(() => {
     if (darkMode === undefined) return;
     document.documentElement.classList.toggle('dark', darkMode);
-    localStorage.setItem('darkMode', darkMode.toString());
   }, [darkMode]);
+
+  // Save a preference only when the visitor picks one; until then index.html follows the OS
+  const toggle = () => {
+    const next = !darkMode;
+    localStorage.setItem('darkMode', next.toString());
+    setDarkMode(next);
+  };
 
   const Icon = darkMode ? SunIcon : MoonIcon;
 
@@ -23,7 +29,7 @@ const ThemeSwitcher = () => {
       type="button"
       aria-pressed={!!darkMode}
       title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-      onClick={() => setDarkMode(!darkMode)}
+      onClick={toggle}
       className="grid h-10 w-10 place-items-center rounded-full border-[1.5px] border-ink transition-colors hover:bg-ink hover:text-paper"
     >
       <Icon className="h-5 w-5" strokeWidth={2} />

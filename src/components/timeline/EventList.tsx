@@ -72,8 +72,10 @@ const Row = ({ event }: { event: ShutdownEvent }) => {
 
 /** Shutdowns grouped by month, with today marked between past and future. */
 export const EventList = ({ events }: { events: ShutdownEvent[] }) => {
-  const todayIndex = events.findIndex((e) => eventStatus(e) !== 'completed');
-  const firstFutureId = todayIndex > 0 ? events[todayIndex]?.id : undefined;
+  // Long shutdowns still in effect sort among finished ones, so mark today before the first
+  // shutdown that hasn't started, and only when finished ones are listed above it
+  const hasPast = events.some((e) => eventStatus(e) === 'completed');
+  const firstFutureId = hasPast ? events.find((e) => eventStatus(e) === 'upcoming')?.id : undefined;
 
   if (!events.length) {
     return (

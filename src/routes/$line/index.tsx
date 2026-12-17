@@ -7,6 +7,7 @@ import { SiteHeader } from '../../components/layout/SiteHeader';
 import { EventList } from '../../components/timeline/EventList';
 import { StationChoice, StationLookup } from '../../components/timeline/StationLookup';
 import { shutdowns } from '../../constants/shutdowns';
+import { stations } from '../../constants/stations';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { LineFilter, Store, useStore } from '../../store';
 import { eventStatus, eventsFor, lineVar } from '../../utils/events';
@@ -116,8 +117,13 @@ const Timeline = ({ line }: { line: LineFilter }) => {
 
   const stationLine =
     search.station_line && isLine(search.station_line) ? search.station_line : undefined;
+  // Ignore a station that isn't on the line (a typo or renamed stop in a shared link)
   const selected: StationChoice | undefined =
-    search.station && stationLine ? { line: stationLine, name: search.station } : undefined;
+    search.station &&
+    stationLine &&
+    stations[stationLine].stations.some((s) => s.stop_name === search.station)
+      ? { line: stationLine, name: search.station }
+      : undefined;
 
   const events = eventsFor(line).filter((event) => {
     const status = eventStatus(event);

@@ -10,7 +10,7 @@ import { type ChartDataset } from 'chart.js';
 import ChartjsPluginWatermark from 'chartjs-plugin-watermark';
 import { LineFilter, Lines, useStore } from '../store';
 import { lineColor } from '../constants/colors';
-import { isCommuterRail, lineDisplayName, matchesLineFilter } from '../utils/lines';
+import { isCommuterRail, isLine, lineDisplayName, matchesLineFilter } from '../utils/lines';
 import { shutdowns } from '../constants/shutdowns';
 import { watermarkLayout } from '../utils/watermark';
 import { useBreakpoint } from '../hooks/useBreakpoint';
@@ -36,6 +36,12 @@ type TimelineBar = {
   start_station?: string;
   end_station?: string;
   line: string;
+};
+
+// Dataset keys are a line or 'commuter-rail'; narrow with a guard rather than a cast
+const datasetColor = (key: string, dark?: boolean) => {
+  if (key === 'commuter-rail') return lineColor('commuter-rail', dark);
+  return isLine(key) ? lineColor(key, dark) : undefined;
 };
 
 // Every commuter rail route is drawn as one purple dataset
@@ -159,8 +165,8 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
             datasets: Object.entries(mappedShutdowns).map(([line, s]) => {
               const datasetObject: ChartDataset<'bar', typeof s> = {
                 borderWidth: 2,
-                borderColor: lineColor(line as Lines | 'commuter-rail', darkMode),
-                backgroundColor: lineColor(line as Lines | 'commuter-rail', darkMode),
+                borderColor: datasetColor(line, darkMode),
+                backgroundColor: datasetColor(line, darkMode),
                 borderSkipped: false,
                 // Single-day shutdowns start and stop on the same date, so keep them visible
                 minBarLength: 4,
@@ -202,8 +208,8 @@ export const LineGraph: React.FunctionComponent<LineGraphProps> = ({ line: selec
                   font: { size: 12 },
                   stepSize: monthStep,
                   maxRotation: 0,
-                  autoSkip: true,
-                  autoSkipPadding: 16,
+                  // stepSize already thins the ticks; autoSkip could drop the one carrying the year
+                  autoSkip: false,
                   // "Jan / 2025" where the year changes (and on the first tick), else just "Feb"
                   callback: (value, index, ticks) => {
                     const date = dayjs(value);
