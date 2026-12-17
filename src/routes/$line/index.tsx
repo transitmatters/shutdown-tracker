@@ -1,17 +1,20 @@
-import classNames from 'classnames';
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
+import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
+import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import Footer from '../../components/Footer';
 import { LineGraph } from '../../components/LineGraph';
 import ShutdownDetails from '../../components/Shutdowns/ShutdownDetails';
 import { SiteHeader } from '../../components/layout/SiteHeader';
 import { EventList } from '../../components/timeline/EventList';
+import { Filters } from '../../components/timeline/Filters';
+import { HowItsCounted, ShutdownDayStats } from '../../components/timeline/ShutdownDayStats';
 import { StationChoice, StationLookup } from '../../components/timeline/StationLookup';
 import { shutdowns } from '../../constants/shutdowns';
 import { stations } from '../../constants/stations';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
-import { LineFilter, Store, useStore } from '../../store';
-import { eventStatus, eventsFor, lineVar } from '../../utils/events';
-import { isCommuterRail, isLine, lineDisplayName } from '../../utils/lines';
+import { LineFilter, useStore } from '../../store';
+import { eventStatus, eventsFor } from '../../utils/events';
+import { isLine, lineDisplayName } from '../../utils/lines';
 
 interface SearchParams {
   start_station?: string;
@@ -23,8 +26,6 @@ interface SearchParams {
 }
 
 const str = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
-
-const LINE_FILTERS: LineFilter[] = ['all', 'red', 'orange', 'blue', 'green', 'commuter-rail'];
 
 const toLineFilter = (value: string): LineFilter | undefined => {
   if (isLine(value)) return value;
@@ -45,75 +46,34 @@ export const Route = createFileRoute('/$line/')({
   stringifyParams: (params) => ({ line: params.line }),
 });
 
-const RANGES: { value: Store['range']; label: string }[] = [
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'past', label: 'Past' },
-  { value: 'all', label: 'All' },
-];
-
-const Filters = ({ line }: { line: LineFilter }) => {
-  const { range, setRange } = useStore();
-  const activeChip = isCommuterRail(line) ? 'commuter-rail' : line;
-  return (
-    <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-      <nav aria-label="Filter by line" className="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
-        <ul className="flex gap-2">
-          {LINE_FILTERS.map((filter) => {
-            const isActive = filter === activeChip;
-            return (
-              <li key={filter} className="shrink-0">
-                <Link
-                  to="/$line"
-                  params={{ line: filter }}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={classNames(
-                    'flex items-center gap-2 rounded-full border-[1.5px] px-3.5 py-1.5 text-meta font-bold transition-colors',
-                    isActive ? 'border-ink bg-ink text-paper' : 'border-rule hover:border-ink'
-                  )}
-                >
-                  {filter !== 'all' && (
-                    <span
-                      aria-hidden
-                      className="h-2.5 w-2.5 rounded-full"
-                      style={{ backgroundColor: lineVar(filter) }}
-                    />
-                  )}
-                  {filter === 'all' ? 'All lines' : lineDisplayName(filter).replace(/ Line$/, '')}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-      <div
-        role="group"
-        aria-label="Which shutdowns"
-        className="flex w-max overflow-hidden rounded-full border-[1.5px] border-ink text-meta font-bold"
-      >
-        {RANGES.map(({ value, label }) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={range === value}
-            onClick={() => setRange(value)}
-            className={classNames(
-              'px-4 py-1.5 transition-colors',
-              range === value ? 'bg-ink text-paper' : 'hover:bg-wash'
-            )}
-          >
-            {label}
-          </button>
-        ))}
+/** The view switch over the timeline's summary slot, with the counting help on By year. */
+const ViewTabs = ({ labels, showHelp }: { labels: string[]; showHelp: boolean }) => (
+  <div className="mb-5 flex items-end justify-between gap-3 border-b border-rule">
+    <TabList className="flex gap-6">
+      {labels.map((label) => (
+        <Tab
+          key={label}
+          className="whitespace-nowrap border-b-[3px] border-transparent pb-2.5 text-item font-bold text-mute transition-colors hover:text-ink data-[selected]:border-ink data-[selected]:text-ink"
+        >
+          {label}
+        </Tab>
+      ))}
+    </TabList>
+    {showHelp && (
+      <div className="pb-1.5">
+        <HowItsCounted />
       </div>
-    </div>
-  );
-};
+    )}
+  </div>
+);
 
 const Timeline = ({ line }: { line: LineFilter }) => {
   const { range } = useStore();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const isDesktop = useBreakpoint('md');
+  // 0: Timeline (Gantt), 1: By year
+  const [view, setView] = useState(0);
 
   const stationLine =
     search.station_line && isLine(search.station_line) ? search.station_line : undefined;
@@ -159,8 +119,36 @@ const Timeline = ({ line }: { line: LineFilter }) => {
             </h2>
             <Filters line={line} />
           </div>
-          {isDesktop && <LineGraph line={line} />}
-          <EventList events={ordered} />
+          {isDesktop ? (
+            <>
+              {/* Two summaries share one slot, so the list stays right under the filters */}
+              <TabGroup className="mb-2" selectedIndex={view} onChange={setView}>
+                <ViewTabs labels={['Timeline', 'By year']} showHelp={view === 1} />
+                <TabPanels>
+                  <TabPanel>
+                    <LineGraph line={line} />
+                  </TabPanel>
+                  <TabPanel>
+                    <ShutdownDayStats line={line} heading={false} />
+                  </TabPanel>
+                </TabPanels>
+              </TabGroup>
+              <EventList events={ordered} />
+            </>
+          ) : (
+            // Phones have no chart, so the list and the yearly totals take turns in one slot
+            <TabGroup selectedIndex={view} onChange={setView}>
+              <ViewTabs labels={['Shutdowns', 'By year']} showHelp={view === 1} />
+              <TabPanels>
+                <TabPanel>
+                  <EventList events={ordered} />
+                </TabPanel>
+                <TabPanel>
+                  <ShutdownDayStats line={line} heading={false} />
+                </TabPanel>
+              </TabPanels>
+            </TabGroup>
+          )}
         </section>
       )}
     </>

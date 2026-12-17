@@ -200,3 +200,72 @@ export const LINE_CODES: Record<LineKey, string> = {
   green: 'GL',
   cr: 'CR',
 };
+
+// Shutdown day counts ------------------------------------------------------------------------
+
+export interface DayCounts {
+  weekday: number;
+  weekend: number;
+}
+
+export interface DayStatsRow {
+  /** A line, or every Commuter Rail route together. */
+  line: Lines | 'commuter-rail';
+  byYear: Map<number, DayCounts>;
+}
+
+const RAPID_TRANSIT_ROWS: Lines[] = ['red', 'orange', 'blue', 'green'];
+
+const rowLines = (row: Lines | 'commuter-rail'): Lines[] =>
+  row === 'commuter-rail' ? [...CR_LINES] : [row];
+
+/**
+ * Shutdowns by year: weekdays closed (in days) and weekends closed (whole weekends).
+ * A weekend is one Saturday–Sunday, counted once if either day is closed and filed under its
+ * Saturday's year; a closed Friday that runs into a closed Saturday is part of that weekend,
+ * not a weekday (Fri→Sat→Sun is 1 weekend). A day counts once per row however many segments
+ * close it, and partial-day closures count as full days.
+ */
+export const shutdownDaysByYear = (filter: LineFilter): DayStatsRow[] => {
+  const rows: (Lines | 'commuter-rail')[] =
+    filter === 'all'
+      ? [...RAPID_TRANSIT_ROWS, 'commuter-rail']
+      : filter === 'commuter-rail'
+        ? CR_LINES.filter((line) => (shutdowns[line] ?? []).length > 0)
+        : [filter];
+
+  return rows.map((row) => {
+    const days = new Set<string>();
+    rowLines(row).forEach((line) =>
+      (shutdowns[line] ?? []).forEach((sd) => {
+        const stop = dayjs(sd.stop_date);
+        for (let d = dayjs(sd.start_date); !d.isAfter(stop, 'day'); d = d.add(1, 'day')) {
+          days.add(d.format('YYYY-MM-DD'));
+        }
+      })
+    );
+    const byYear = new Map<number, DayCounts>();
+    const countFor = (year: number) => {
+      const counts = byYear.get(year) ?? { weekday: 0, weekend: 0 };
+      byYear.set(year, counts);
+      return counts;
+    };
+    const weekends = new Set<string>();
+    days.forEach((day) => {
+      const date = dayjs(day);
+      const dow = date.day();
+      if (dow === 6 || dow === 0) {
+        // Key each weekend by its Saturday so Sat and Sun count once together
+        weekends.add((dow === 6 ? date : date.subtract(1, 'day')).format('YYYY-MM-DD'));
+      } else if (dow === 5 && days.has(date.add(1, 'day').format('YYYY-MM-DD'))) {
+        // A Friday that runs into the weekend belongs to it
+      } else {
+        countFor(date.year()).weekday += 1;
+      }
+    });
+    weekends.forEach((saturday) => {
+      countFor(dayjs(saturday).year()).weekend += 1;
+    });
+    return { line: row, byYear };
+  });
+};

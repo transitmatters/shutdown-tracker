@@ -290,6 +290,12 @@ Ink-outlined pills that invert on hover; the same move for every action.
 - **State:** hover darkens the border to ink; the active chip is solid ink with paper text (the dot stays line-colored).
 - **Status tag:** "Now" is a tiny solid-ink pill (caption, 800, uppercase, wide tracking) beside the date of a shutdown in effect. Status on the details view ("In effect", "Upcoming", "Completed") is an ink-outlined pill in label at 700.
 
+### Filter Drawer (phones)
+Below md, the line chips and range control move into a bottom sheet. The page shows one summary line ("Red · Upcoming", line in bold, range in mute) and an outlined "Filters" pill with the adjustments icon. The sheet rises from the bottom (300ms, exponential ease-out; none under reduced motion) over a 50% black scrim: a 16px top radius, a 1.5px ink top edge, a small grab bar, the title in section, then full-width line rows (48px min, bullet, name in item at 700, a check on the active line, 1px rules between), the range control at full width, and a solid ink "Done" pill. It is a dialog: focus stays inside and Escape or the scrim closes it. Choosing a line updates the page behind it and leaves the sheet open.
+
+### Help Popover
+"How it's counted": an outlined information-circle icon with the label in meta at 700, mute, turning ink when hovered or open. The panel is 320px (capped to the viewport less 2rem), paper with a 1.5px ink border, 8px radius, and menu lift; text in meta, ink, with the caveat sentence in mute.
+
 ### Inputs / Fields
 - **Style:** 48px tall, 2px ink border, 10px radius, paper fill, item-size text, magnifier icon on the left; the selected station shows its line bullet inside the field.
 - **Focus:** a 4px warm-rule halo around the field (field halo shadow).
@@ -298,7 +304,7 @@ Ink-outlined pills that invert on hover; the same move for every action.
 ### Navigation
 - **Masthead:** title in display type; beneath it "by" in label mute followed by the TransitMatters wordmark image (15px tall, linked to transitmatters.org; `Logo_wordmark.png` in light, `TMLogo.png` in dark); a 3px `masthead-rule` under the whole header (ink in light, muted `#4d4b46` in dark). It is the only heavy rule on the site.
 - **Primary nav:** "Now" and "Timeline" in meta at 700 (body size from md); each is a 40px-tall flex item so it shares a centre line with the Subscribe and theme buttons; active is ink with a 3px text underline offset 9px (`aria-current="page"`), inactive is mute and turns ink on hover.
-- **Tabs (details metrics):** the same underline language in item at 700 over a 1px rule.
+- **Tabs (details metrics, timeline views):** the same underline language in item at 700 over a 1px rule. The timeline's summary slot switches Timeline / By year on desktop and Shutdowns / By year on phones; while By year is open, the tab row's right end carries the "How it's counted" help (icon only on narrow phones).
 - **Text links:** bold ink with a 2px rule-colored underline that darkens to ink on hover.
 - **Footer:** 1px rule above, the note "Dates come from MBTA announcements and are subject to change.", and bold ink links (About, Join, Donate, Source code).
 
@@ -320,8 +326,11 @@ A filled circle in the official MBTA line color (the light `line-*` values, in b
 ### Month Ribbon
 Twelve 32px-tall cells with 5px radius in a 4px-gap grid; empty months are wash, months with a shutdown at your station fill with the line color. Month abbreviations sit beneath in caption, mute.
 
+### Yearly Totals (shaded table)
+Weekdays and weekends closed per line, per year. Desktop: lines down the side (bullet plus short name), years across in item at 700 with "scheduled" in label, mute, after future years; 4px spacing between cells. Phones: one block per line, years down the left, cells full width. Each cell is a 6px-radius block tinted with its line color via `color-mix`, from 6% up to a 55% cap, proportional to that year's weekdays plus weekends against the busiest cell in the table. It holds two rows, a count in item (800, or 400 for zero) and "weekdays" / "weekends" in label. Text in tinted cells is ink throughout (at least 4.98:1 on every tint, both themes); empty cells have no tint and stay mute. Scheduled years add a 1.5px dashed outline in the line color. Each cell's title states the full count. Weekdays count closed days; a weekend is one Saturday–Sunday (plus a Friday that runs into it), counted once.
+
 ### Stats
-A definition list on the right of the details view: a 2px ink rule on top, 1px rules between, meta labels at 700 in mute, and values in the figure role (placeholder states in lane, mute). The change value is good or bad colored with a sign.
+A definition list on the right of the details view: 1px rules on top and between, meta labels at 700 in mute, and values in the figure role (placeholder states in lane, mute). The change value is good or bad colored with a sign.
 
 ## Do's and Don'ts
 
