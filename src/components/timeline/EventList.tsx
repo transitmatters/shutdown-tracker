@@ -11,6 +11,7 @@ import {
   relativeLabel,
 } from '../../utils/events';
 import { isCommuterRail, lineDisplayName } from '../../utils/lines';
+import { NowTag } from '../NowTag';
 import { LineBullet } from '../strip/LineBullet';
 
 const groupByMonth = (events: ShutdownEvent[]) => {
@@ -32,20 +33,16 @@ const Row = ({ event }: { event: ShutdownEvent }) => {
         to="/$line"
         params={{ line: event.line }}
         search={detailsSearch(event)}
-        className="group grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 py-3.5 md:grid-cols-[170px_auto_1fr_150px] md:items-center"
+        className="group grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 py-3.5 md:grid-cols-[190px_auto_1fr_120px] md:items-center"
       >
         <span
           className={classNames(
-            'col-span-2 text-item font-bold md:col-span-1',
+            'col-span-2 flex flex-wrap items-center gap-2 text-item font-bold md:col-span-1',
             done && 'text-mute'
           )}
         >
           {formatRange(event, { year: false })}
-          {status === 'active' && (
-            <span className="ml-2 rounded-full bg-ink px-2 py-0.5 align-[2px] text-caption font-extrabold uppercase tracking-wide text-paper">
-              Now
-            </span>
-          )}
+          {status === 'active' && <NowTag />}
         </span>
         <LineBullet line={event.line} size="sm" />
         <span className="min-w-0">

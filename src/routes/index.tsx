@@ -1,7 +1,9 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import dayjs from 'dayjs';
 import Footer from '../components/Footer';
+import { NowTag } from '../components/NowTag';
 import { SiteHeader } from '../components/layout/SiteHeader';
+import { BranchStrip } from '../components/strip/BranchStrip';
 import { LineBullet } from '../components/strip/LineBullet';
 import { Strip } from '../components/strip/Strip';
 import { RapidTransitLine } from '../store';
@@ -15,6 +17,7 @@ import {
   formatRange,
   stripFor,
 } from '../utils/events';
+import { isBranched } from '../utils/branchStrip';
 import { isCommuterRail, lineDisplayName } from '../utils/lines';
 
 const RAPID_TRANSIT: RapidTransitLine[] = ['red', 'orange', 'blue', 'green'];
@@ -69,18 +72,17 @@ const StatusLine = ({ events }: { events: ShutdownEvent[] }) => {
   const date = dayjs().format('dddd, MMMM D');
 
   return (
-    <section
-      aria-label="Today"
-      className="mx-auto flex max-w-[1440px] flex-col gap-1 border-b border-rule px-5 py-4 md:flex-row md:items-baseline md:gap-4 md:px-14"
-    >
-      {active.length ? (
-        <p className="text-section font-extrabold">
-          {active.length === 1 ? '1 shutdown' : `${active.length} shutdowns`} in effect today
-        </p>
-      ) : (
-        <p className="text-section font-extrabold">No shutdowns today.</p>
-      )}
-      <p className="text-meta text-mute">{date}</p>
+    <section aria-label="Today" className="border-b border-rule">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-1 px-5 py-4 md:flex-row md:items-baseline md:gap-4 md:px-14">
+        {active.length ? (
+          <p className="text-section font-extrabold">
+            {active.length === 1 ? '1 shutdown' : `${active.length} shutdowns`} in effect today
+          </p>
+        ) : (
+          <p className="text-section font-extrabold">No shutdowns today.</p>
+        )}
+        <p className="text-meta text-mute">{date}</p>
+      </div>
     </section>
   );
 };
@@ -89,12 +91,8 @@ const EventInfo = ({ event }: { event: ShutdownEvent }) => {
   const status = eventStatus(event);
   return (
     <div className="min-w-0">
-      <p className="text-item font-bold">
-        {status === 'active' && (
-          <span className="mr-2 rounded-full bg-ink px-2 py-0.5 text-caption font-extrabold uppercase tracking-wide text-paper">
-            Now
-          </span>
-        )}
+      <p className="flex items-center gap-2 text-item font-bold">
+        {status === 'active' && <NowTag />}
         {formatRange(event)}
       </p>
       {event.reason && <p className="mt-0.5 text-meta text-mute">{event.reason}</p>}
@@ -116,7 +114,7 @@ const LineRow = ({ summary }: { summary: LineSummary }) => {
   const { line, current } = summary;
   return (
     <li className="border-b border-rule">
-      <div className="mx-auto grid max-w-[1440px] gap-x-8 gap-y-3 px-5 py-5 md:grid-cols-[200px_1fr_300px] md:items-center md:px-14 lg:grid-cols-[230px_1fr_340px]">
+      <div className="mx-auto grid max-w-[1440px] gap-x-8 gap-y-3 px-5 py-5 md:grid-cols-[200px_1fr] md:items-center md:px-14 lg:grid-cols-[230px_1fr] xl:grid-cols-[230px_1fr_340px]">
         <h2 className="flex items-center gap-2.5 text-lane font-extrabold">
           <LineBullet line={line} />
           <Link to="/$line" params={{ line }} className="hover:underline">
@@ -124,13 +122,20 @@ const LineRow = ({ summary }: { summary: LineSummary }) => {
           </Link>
         </h2>
         <div aria-hidden>
-          <Strip line={line} model={stripFor(line, current)} />
+          {isBranched(line) ? (
+            <BranchStrip line={line} event={current} />
+          ) : (
+            <Strip line={line} model={stripFor(line, current)} />
+          )}
         </div>
-        {current ? (
-          <EventInfo event={current} />
-        ) : (
-          <p className="text-meta font-normal text-mute">No shutdowns scheduled.</p>
-        )}
+        {/* Beside the strip when there's room for both, under it otherwise */}
+        <div className="md:col-start-2 xl:col-start-3">
+          {current ? (
+            <EventInfo event={current} />
+          ) : (
+            <p className="text-meta font-normal text-mute">No shutdowns scheduled.</p>
+          )}
+        </div>
       </div>
       {current && (
         <p className="sr-only">

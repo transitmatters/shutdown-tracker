@@ -315,6 +315,9 @@ A line's strip diagram drawn horizontally across a row.
 - **Completed span (quiet):** the closed segment is drawn solid at 35% opacity instead of dotted.
 - **Labels:** closed-end station names above in label at 700, ink (merged into "A – B" when the ends sit close together); terminal names below in caption, mute. Labels anchor left near the start, right near the end, centered between.
 
+### Forked Strip (Green and Red Lines)
+On home, the two branched lines fork like a transit map instead of showing one branch: the Green Line's E and D join at Lechmere and split again into B, C, D and E; the Red Line splits after JFK/UMass into Ashmont and Braintree. Branch rows sit 28px apart, spread evenly above and below the trunk so it stays level with the line name, and leave it at 45 degrees. Stroke, dots and rings match the Strip. Every piece a shutdown closes is dotted, on every branch it reaches; only the edges of the closure get a ring and a label. Green branch letters sit in 20px circles (official green, white letter) at both ends. Junction spacing is schematic, with stops even between junctions. Labels carry a 2px paper halo where they pass near a branch.
+
 ### Vertical Strip
 The same drawing turned on its side for station lists: one row per station (32px step by default, 30 to 40px in details), an 8px stroke, dotted between closed stations (8 by 10px pitch at 60%), 14px rings with a 2.5px line-colored border, and 24px rings with a 4px ink border for your station or a shutdown's ends, labelled in item at 800, ink. Other stations are meta, mute.
 

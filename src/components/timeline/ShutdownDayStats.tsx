@@ -8,6 +8,9 @@ import { DayCounts, DayStatsRow, lineVar, shutdownDaysByYear } from '../../utils
 import { lineDisplayName } from '../../utils/lines';
 import { LineBullet } from '../strip/LineBullet';
 
+// Tracking began in late November 2023, too little of the year to compare with the rest
+const FIRST_YEAR = 2024;
+
 const EMPTY: DayCounts = { weekday: 0, weekend: 0 };
 
 // The busiest cell is tinted this strongly; capped so cell text keeps its contrast in both themes
@@ -107,14 +110,21 @@ export const ShutdownDayStats = ({
   heading?: boolean;
 }) => {
   const rows = useMemo(() => shutdownDaysByYear(line), [line]);
-  const years = [...new Set(rows.flatMap((row) => [...row.byYear.keys()]))].sort();
+  const years = [...new Set(rows.flatMap((row) => [...row.byYear.keys()]))]
+    .filter((year) => year >= FIRST_YEAR)
+    .sort();
   const thisYear = dayjs().year();
 
   if (!years.length) return null;
 
   const max = Math.max(
     1,
-    ...rows.flatMap((row) => [...row.byYear.values()].map((c) => c.weekday + c.weekend))
+    ...rows.flatMap((row) =>
+      years.map((year) => {
+        const { weekday, weekend } = row.byYear.get(year) ?? EMPTY;
+        return weekday + weekend;
+      })
+    )
   );
 
   return (
