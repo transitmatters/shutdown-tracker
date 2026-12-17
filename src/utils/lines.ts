@@ -23,6 +23,9 @@ export const isCommuterRail = (line: string): line is CommuterRailLine =>
 export const isLine = (line: string): line is Lines =>
   (Object.values(LINES) as string[]).includes(line) || isCommuterRail(line);
 
+export const isLineFilter = (line: string): line is LineFilter =>
+  line === 'all' || line === 'commuter-rail' || isLine(line);
+
 export const matchesLineFilter = (line: string, filter: LineFilter) =>
   filter === 'all' || line === filter || (filter === 'commuter-rail' && isCommuterRail(line));
 

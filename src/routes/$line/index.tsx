@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Tab, TabGroup, TabList, TabPanel, TabPanels } from '@headlessui/react';
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import Footer from '../../components/Footer';
 import { LineGraph } from '../../components/LineGraph';
 import ShutdownDetails from '../../components/Shutdowns/ShutdownDetails';
@@ -14,7 +14,7 @@ import { stations } from '../../constants/stations';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { LineFilter, useStore } from '../../store';
 import { eventStatus, eventsFor } from '../../utils/events';
-import { isLine, lineDisplayName } from '../../utils/lines';
+import { isLine, isLineFilter, lineDisplayName } from '../../utils/lines';
 
 interface SearchParams {
   start_station?: string;
@@ -27,13 +27,14 @@ interface SearchParams {
 
 const str = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
 
-const toLineFilter = (value: string): LineFilter | undefined => {
-  if (isLine(value)) return value;
-  return value === 'all' || value === 'commuter-rail' ? value : undefined;
-};
-
 export const Route = createFileRoute('/$line/')({
   component: LinePage,
+  // Send unknown lines (e.g. /mattapan, /Red, a typo) to every shutdown instead of an empty page
+  beforeLoad: ({ params }) => {
+    if (!isLineFilter(params.line)) {
+      throw redirect({ to: '/$line', params: { line: 'all' }, replace: true });
+    }
+  },
   validateSearch: (search: Record<string, unknown>): SearchParams => ({
     start_station: str(search.start_station),
     end_station: str(search.end_station),
@@ -42,8 +43,6 @@ export const Route = createFileRoute('/$line/')({
     station: str(search.station),
     station_line: str(search.station_line),
   }),
-  parseParams: (params) => ({ line: toLineFilter(params.line) ?? 'all' }),
-  stringifyParams: (params) => ({ line: params.line }),
 });
 
 /** The view switch over the timeline's summary slot, with the counting help on By year. */
@@ -156,7 +155,9 @@ const Timeline = ({ line }: { line: LineFilter }) => {
 };
 
 function LinePage() {
-  const { line } = Route.useParams();
+  const params = Route.useParams();
+  // beforeLoad has already redirected unknown lines
+  const line: LineFilter = isLineFilter(params.line) ? params.line : 'all';
   const search = Route.useSearch();
 
   const shutdown =
