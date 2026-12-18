@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { CR_LINES, CommuterRailLine, LINES, LineFilter, Lines } from '../store';
 import { capitalize } from '../styles';
 
@@ -44,4 +45,38 @@ export const lineDisplayName = (line: LineFilter) => {
   if (line === 'commuter-rail') return 'Commuter Rail';
   if (isCommuterRail(line)) return COMMUTER_RAIL_LINE_NAMES[line];
   return `${capitalize(line)} Line`;
+};
+
+const DASHBOARD_BASE_URL = 'https://dashboard.transitmatters.org';
+
+interface DashboardLinkOptions {
+  line: Lines;
+  fromStopId?: string;
+  toStopId?: string;
+  startDate: string;
+  endDate: string;
+}
+
+// Link to the data dashboard's multi-day trip page for the same trip and dates. The dashboard
+// picks the station and direction from the stop ids, so one stop id per end is enough.
+export const dashboardTripsUrl = ({
+  line,
+  fromStopId,
+  toStopId,
+  startDate,
+  endDate,
+}: DashboardLinkOptions) => {
+  const linePath = isCommuterRail(line) ? 'commuter-rail' : line;
+  const params = new URLSearchParams();
+  if (isCommuterRail(line)) params.set('crRoute', line);
+  if (fromStopId) params.set('from', fromStopId);
+  if (toStopId) params.set('to', toStopId);
+  params.set('startDate', startDate);
+  // The dashboard only has data through yesterday
+  const yesterday = dayjs().subtract(1, 'day');
+  params.set(
+    'endDate',
+    dayjs(endDate).isAfter(yesterday, 'day') ? yesterday.format('YYYY-MM-DD') : endDate
+  );
+  return `${DASHBOARD_BASE_URL}/${linePath}/trips/multi?${params.toString()}`;
 };
