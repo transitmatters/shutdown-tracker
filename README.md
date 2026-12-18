@@ -4,7 +4,7 @@ This is the repository for the TransitMatters Shutdown Tracker. Client code is w
 
 ## Requirements to develop locally
 
-- node 22.x and npm 10+ required
+- node 26.x and npm 10+ required
   - verify with `node -v`
 - Python 3.13 with recent [`uv`](https://docs.astral.sh/uv/)
 - With [mise](https://mise.jdx.dev) installed, `mise trust && mise install` sets up both (versions are pinned in `.nvmrc` / `.python-version`)
