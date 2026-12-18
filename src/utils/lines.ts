@@ -24,6 +24,15 @@ export const isCommuterRail = (line: string): line is CommuterRailLine =>
 export const isLine = (line: string): line is Lines =>
   (Object.values(LINES) as string[]).includes(line) || isCommuterRail(line);
 
+export const isLineFilter = (line: string): line is LineFilter =>
+  line === 'all' || line === 'commuter-rail' || isLine(line);
+
+const LINE_FILTERS: LineFilter[] = ['all', 'commuter-rail', ...Object.values(LINES), ...CR_LINES];
+
+/** The line filter that matches regardless of case, e.g. `Red` → `red`, `cr-worcester` → `CR-Worcester`. */
+export const findLineFilter = (line: string): LineFilter | undefined =>
+  LINE_FILTERS.find((filter) => filter.toLowerCase() === line.toLowerCase());
+
 export const matchesLineFilter = (line: string, filter: LineFilter) =>
   filter === 'all' || line === filter || (filter === 'commuter-rail' && isCommuterRail(line));
 
