@@ -55,11 +55,14 @@ else:
 @app.route("/api/aggregate/{method}", cors=cors_config)
 def proxy(method):
     if method is not None:
+        query_params = app.current_request.query_params or {}
+        # Repeated params (e.g. a station with two platforms sends to_stop twice) must all be forwarded.
+        # urlencode() on Chalice's MultiDict keeps only the last value of each key.
+        query_string = urlencode([(key, value) for key in query_params for value in query_params.getlist(key)])
         data_dashboard_response = requests.get(
-            f"https://dashboard-api.labs.transitmatters.org/api/aggregate/{method}?{urlencode(app.current_request.query_params)}"
+            f"https://dashboard-api.labs.transitmatters.org/api/aggregate/{method}?{query_string}"
         )
 
-        query_params = app.current_request.query_params or {}
         cache_max_age = get_cache_max_age(query_params)
 
         response = Response(
